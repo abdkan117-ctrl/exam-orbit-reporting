@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { ChevronLeft, ChevronRight, Plus, Search } from "lucide-react";
+import { GraduationCap, User, ChevronLeft, ChevronRight, Plus, Search } from "lucide-react";
 import { AppShell, EmptyState } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
@@ -54,11 +54,12 @@ function StudentsPage() {
                 <p className="mt-0.5 text-sm text-muted-foreground">{selectedList.length} öğrenci</p>
               </div>
             </div>
-            <div className="rounded-2xl border bg-card px-4 shadow-xs sm:px-6">
+            <div className="overflow-hidden rounded-2xl border bg-card shadow-xs">
+              <div className="flex items-center justify-between border-b bg-primary/10 px-4 py-3 text-sm font-medium text-primary sm:px-5"><span className="inline-flex items-center gap-2"><User className="size-4" /> Adı Soyadı</span><span className="inline-flex items-center gap-2"><GraduationCap className="size-4" /> Düzenle</span></div>
               {selectedList.length === 0 ? (
                 <p className="py-10 text-center text-sm text-muted-foreground">Bu kursta henüz öğrenci yok.</p>
               ) : (
-                <div className="divide-y">{selectedList.map((s) => <StudentRow key={s.id} student={s} editable />)}</div>
+                <div className="divide-y">{selectedList.map((s, i) => <StudentRow key={s.id} student={s} editable index={i + 1} subtitle={selected.name} />)}</div>
               )}
             </div>
           </div>
@@ -73,10 +74,11 @@ function StudentsPage() {
           </div>
           {needle ? (
             filtered.length === 0 ? <EmptyState>Aramanızla eşleşen öğrenci bulunamadı.</EmptyState> : (
-              <div className="rounded-2xl border bg-card px-4 shadow-xs sm:px-6">
+              <div className="overflow-hidden rounded-2xl border bg-card shadow-xs">
+                <div className="flex items-center justify-between border-b bg-primary/10 px-4 py-3 text-sm font-medium text-primary sm:px-5"><span className="inline-flex items-center gap-2"><User className="size-4" /> Adı Soyadı</span><span className="inline-flex items-center gap-2"><GraduationCap className="size-4" /> Düzenle</span></div>
                 <div className="divide-y">
-                  {sortStudents(filtered).map((s) => (
-                    <StudentRow key={s.id} student={s} editable right={<span className="hidden shrink-0 text-xs text-muted-foreground sm:inline">{courses.find((c) => c.id === s.course_id)?.name}</span>} />
+                  {sortStudents(filtered).map((s, i) => (
+                    <StudentRow key={s.id} student={s} editable index={i + 1} subtitle={courses.find((c) => c.id === s.course_id)?.name} />
                   ))}
                 </div>
               </div>

@@ -61,7 +61,7 @@ export function AddStudentForm({ courses, fixedCourseId }: { courses: Course[]; 
   );
 }
 
-export function StudentRow({ student, editable, right }: { student: Student; editable: boolean; right?: React.ReactNode }) {
+export function StudentRow({ student, editable, right, index, subtitle }: { student: Student; editable: boolean; right?: React.ReactNode; index?: number | undefined; subtitle?: string | undefined }) {
   const qc = useQueryClient();
   const [open, setOpen] = useState(false);
   const [first, setFirst] = useState(student.first_name);
@@ -83,9 +83,13 @@ export function StudentRow({ student, editable, right }: { student: Student; edi
   }
 
   return (
-    <div className="flex min-h-16 items-center gap-3 py-3">
-      <span className="grid size-9 shrink-0 place-items-center rounded-full bg-muted text-sm font-semibold text-muted-foreground">{student.first_name.charAt(0)}{student.last_name.charAt(0)}</span>
-      <p className="min-w-0 flex-1 break-words text-base font-medium leading-relaxed">{fullName(student)}</p>
+    <div className="flex min-h-[4.75rem] items-center gap-3 px-4 py-3 transition-colors hover:bg-muted/30 sm:gap-4 sm:px-5">
+      {index != null && <span className="w-6 shrink-0 text-center text-sm tabular-nums text-muted-foreground">{index}</span>}
+      <span className="grid size-11 shrink-0 place-items-center rounded-full bg-primary text-base font-semibold text-primary-foreground">{student.first_name.charAt(0).toLocaleUpperCase("tr-TR")}</span>
+      <div className="min-w-0 flex-1">
+        <p className="break-words text-base font-semibold leading-snug">{fullName(student)}</p>
+        {subtitle && <p className="truncate text-sm text-muted-foreground">{subtitle}</p>}
+      </div>
       {right}
       {editable && (
         <div className="flex shrink-0 gap-1">
