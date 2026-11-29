@@ -54,9 +54,6 @@ function StudentsPage() {
                 <p className="mt-0.5 text-sm text-muted-foreground">{selectedList.length} öğrenci</p>
               </div>
             </div>
-            <div className="mb-6 rounded-2xl border bg-card p-4 shadow-xs sm:p-5">
-              <AddStudentForm courses={courses} fixedCourseId={selected.id} />
-            </div>
             <div className="rounded-2xl border bg-card px-4 shadow-xs sm:px-6">
               {selectedList.length === 0 ? (
                 <p className="py-10 text-center text-sm text-muted-foreground">Bu kursta henüz öğrenci yok.</p>
