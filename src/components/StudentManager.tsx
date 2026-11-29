@@ -83,7 +83,8 @@ export function StudentRow({ student, editable, right }: { student: Student; edi
   }
 
   return (
-    <div className="flex min-h-16 items-center gap-3 py-3 transition-colors hover:bg-muted/40">
+    <div className="flex min-h-16 items-center gap-3 py-3">
+      <span className="grid size-9 shrink-0 place-items-center rounded-full bg-muted text-sm font-semibold text-muted-foreground">{student.first_name.charAt(0)}{student.last_name.charAt(0)}</span>
       <p className="min-w-0 flex-1 break-words text-base font-medium leading-relaxed">{fullName(student)}</p>
       {right}
       {editable && (

@@ -72,42 +72,48 @@ function CoursesPage() {
       </Dialog>
     }>
 
-      {period && <p className="mb-3 text-sm text-muted-foreground">Sıra ve ortalama: {periodLabel(period, rk?.exams ?? [])}</p>}
+      {period && <p className="mb-5 text-sm text-muted-foreground">Sıra ve ortalama: {periodLabel(period, rk?.exams ?? [])}</p>}
 
       {courses.length === 0 ? (
         <EmptyState>Henüz kurs yok. Yukarıdan ilk kursu ekleyin.</EmptyState>
       ) : (
-        <div className="border-t">
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {courses.map((c) => {
             const st = r.courses.find((x) => x.course_id === c.id);
             const count = rk?.students.filter((s) => s.course_id === c.id).length ?? 0;
             return (
-              <div key={c.id} className="group flex items-center gap-3 border-b py-6 sm:gap-6 sm:py-7">
-                <Link to="/kurslar/$courseId" params={{ courseId: c.id }} className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-4">
-                  <div className="min-w-0">
-                    <h2 className="break-words text-xl font-semibold group-hover:text-primary">{c.name}</h2>
+              <div key={c.id} className="group relative flex flex-col rounded-2xl border bg-card p-5 shadow-xs transition-shadow hover:shadow-md">
+                <div className="flex items-start gap-4">
+                  <div className="grid size-12 shrink-0 place-items-center rounded-xl bg-primary/10 text-lg font-bold text-primary">{c.name.charAt(0).toLocaleUpperCase("tr-TR")}</div>
+                  <div className="min-w-0 flex-1">
+                    <Link to="/kurslar/$courseId" params={{ courseId: c.id }} className="after:absolute after:inset-0">
+                      <h2 className="break-words text-lg font-semibold leading-snug group-hover:text-primary">{c.name}</h2>
+                    </Link>
                     <p className="mt-1 text-sm text-muted-foreground">{count} öğrenci</p>
                   </div>
-                  <div className="flex items-center gap-6 sm:gap-10">
-                    {st && <><div><p className="text-xs text-muted-foreground">Ortalama</p><p className="mt-1 text-lg font-semibold tabular-nums">{fmt(st.average)}</p></div><div><p className="text-xs text-muted-foreground">Sıra</p><p className="mt-1 text-lg font-semibold tabular-nums">{st.rank}.</p></div></>}
-                    <ArrowUpRight className="size-5 text-muted-foreground" />
+                  <AlertDialog>
+                    <AlertDialogTrigger asChild>
+                      <Button variant="ghost" size="icon" aria-label="Kursu sil" title="Kursu sil" className="relative z-10 -mr-2 -mt-2 shrink-0 text-muted-foreground hover:bg-destructive-soft hover:text-destructive"><Trash2 className="size-4" /></Button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent>
+                      <AlertDialogHeader>
+                        <AlertDialogTitle>{c.name} silinsin mi?</AlertDialogTitle>
+                        <AlertDialogDescription>Kursun öğrencileri ve bütün imtihan sonuçları da silinir. Bu işlem geri alınamaz.</AlertDialogDescription>
+                      </AlertDialogHeader>
+                      <AlertDialogFooter>
+                        <AlertDialogCancel>Vazgeç</AlertDialogCancel>
+                        <AlertDialogAction onClick={() => remove(c.id)} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">Sil</AlertDialogAction>
+                      </AlertDialogFooter>
+                    </AlertDialogContent>
+                  </AlertDialog>
+                </div>
+                <div className="mt-5 flex items-end justify-between gap-4 border-t pt-4">
+                  <div className="flex gap-8">
+                    <div><p className="text-xs text-muted-foreground">Ortalama</p><p className="mt-0.5 text-xl font-bold tabular-nums">{st ? fmt(st.average) : "—"}</p></div>
+                    <div><p className="text-xs text-muted-foreground">Sıra</p><p className="mt-0.5 text-xl font-bold tabular-nums">{st ? `${st.rank}.` : "—"}</p></div>
                   </div>
-                </Link>
-                <AlertDialog>
-                  <AlertDialogTrigger asChild>
-                    <Button variant="ghost" size="icon" aria-label="Kursu sil" title="Kursu sil" className="text-muted-foreground hover:bg-destructive-soft hover:text-destructive"><Trash2 className="size-4" /></Button>
-                  </AlertDialogTrigger>
-                  <AlertDialogContent>
-                    <AlertDialogHeader>
-                      <AlertDialogTitle>{c.name} silinsin mi?</AlertDialogTitle>
-                      <AlertDialogDescription>Kursun öğrencileri ve bütün imtihan sonuçları da silinir. Bu işlem geri alınamaz.</AlertDialogDescription>
-                    </AlertDialogHeader>
-                    <AlertDialogFooter>
-                      <AlertDialogCancel>Vazgeç</AlertDialogCancel>
-                      <AlertDialogAction onClick={() => remove(c.id)} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">Sil</AlertDialogAction>
-                    </AlertDialogFooter>
-                  </AlertDialogContent>
-                </AlertDialog>
+                  <ArrowUpRight className="size-5 text-muted-foreground transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-primary" />
+                </div>
               </div>
             );
           })}
