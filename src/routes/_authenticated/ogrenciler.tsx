@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { ChevronDown, Plus, Search } from "lucide-react";
+import { ChevronLeft, ChevronRight, Plus, Search } from "lucide-react";
 import { AppShell, EmptyState } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
@@ -30,6 +30,8 @@ function StudentsPage() {
   const [q, setQ] = useState("");
   const [openId, setOpenId] = useState<string | null>(null);
   const needle = q.trim().toLocaleLowerCase("tr");
+  const selected = courses.find((c) => c.id === openId);
+  const selectedList = selected ? sortStudents(students.filter((s) => s.course_id === selected.id)) : [];
   const filtered = needle ? students.filter((s) => fullName(s).toLocaleLowerCase("tr").includes(needle)) : students;
 
   return (
@@ -40,44 +42,67 @@ function StudentsPage() {
       {courses.length === 0 ? (
         <EmptyState>Önce Kurslar sayfasından kurs ekleyin.</EmptyState>
       ) : (
+        selected ? (
+          <div>
+            <button type="button" onClick={() => setOpenId(null)} className="mb-5 inline-flex items-center gap-1 rounded-full py-2 pr-4 text-sm font-medium text-muted-foreground transition-colors hover:text-primary">
+              <ChevronLeft className="size-5" /> Kurslar
+            </button>
+            <div className="mb-6 flex items-center gap-4">
+              <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-primary/10 text-xl font-bold text-primary">{selected.name.charAt(0).toLocaleUpperCase("tr-TR")}</span>
+              <div className="min-w-0">
+                <h2 className="break-words text-2xl font-bold">{selected.name}</h2>
+                <p className="mt-0.5 text-sm text-muted-foreground">{selectedList.length} öğrenci</p>
+              </div>
+            </div>
+            <div className="mb-6 rounded-2xl border bg-card p-4 shadow-xs sm:p-5">
+              <AddStudentForm courses={courses} fixedCourseId={selected.id} />
+            </div>
+            <div className="rounded-2xl border bg-card px-4 shadow-xs sm:px-6">
+              {selectedList.length === 0 ? (
+                <p className="py-10 text-center text-sm text-muted-foreground">Bu kursta henüz öğrenci yok.</p>
+              ) : (
+                <div className="divide-y">{selectedList.map((s) => <StudentRow key={s.id} student={s} editable />)}</div>
+              )}
+            </div>
+          </div>
+        ) : (
         <>
           <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-          <p className="text-sm text-muted-foreground">{students.length} öğrenci · {courses.length} kurs</p>
-          <div className="relative w-full sm:w-72">
-            <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-            <Input aria-label="Öğrenci ara" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Öğrenci ara" className="h-11 rounded-md bg-card pl-9 shadow-none" />
+            <p className="text-sm text-muted-foreground">{students.length} öğrenci · {courses.length} kurs</p>
+            <div className="relative w-full sm:w-72">
+              <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+              <Input aria-label="Öğrenci ara" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Öğrenci ara" className="h-11 rounded-md bg-card pl-9 shadow-none" />
+            </div>
           </div>
-          </div>
-          {needle && filtered.length === 0 && <EmptyState>Aramanızla eşleşen öğrenci bulunamadı.</EmptyState>}
-          <div className="overflow-hidden rounded-2xl border bg-card shadow-xs divide-y">
-            {courses.map((c) => {
-              const list = sortStudents(filtered.filter((s) => s.course_id === c.id));
-              if (needle && !list.length) return null;
-              const open = !!needle || openId === c.id;
-              return (
-                <section key={c.id}>
-                  <button
-                    type="button"
-                    aria-expanded={open}
-                    onClick={() => setOpenId(open && !needle ? null : c.id)}
-                    className="flex min-h-[4.5rem] w-full items-center gap-4 px-4 py-4 text-left transition-colors hover:bg-muted/40 sm:px-6"
-                  >
+          {needle ? (
+            filtered.length === 0 ? <EmptyState>Aramanızla eşleşen öğrenci bulunamadı.</EmptyState> : (
+              <div className="rounded-2xl border bg-card px-4 shadow-xs sm:px-6">
+                <div className="divide-y">
+                  {sortStudents(filtered).map((s) => (
+                    <StudentRow key={s.id} student={s} editable right={<span className="hidden shrink-0 text-xs text-muted-foreground sm:inline">{courses.find((c) => c.id === s.course_id)?.name}</span>} />
+                  ))}
+                </div>
+              </div>
+            )
+          ) : (
+            <div className="divide-y overflow-hidden rounded-2xl border bg-card shadow-xs">
+              {courses.map((c) => {
+                const count = students.filter((s) => s.course_id === c.id).length;
+                return (
+                  <button key={c.id} type="button" onClick={() => setOpenId(c.id)} className="group flex min-h-[4.5rem] w-full items-center gap-4 px-4 py-4 text-left transition-colors hover:bg-muted/40 sm:px-6">
                     <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-primary/10 font-bold text-primary">{c.name.charAt(0).toLocaleUpperCase("tr-TR")}</span>
-                    <h2 className="min-w-0 flex-1 break-words text-base font-semibold sm:text-lg">{c.name}</h2>
-                    <span className="shrink-0 rounded-full bg-muted px-3 py-1 text-xs font-medium text-muted-foreground">{list.length} öğrenci</span>
-                    <ChevronDown className={`size-5 shrink-0 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`} />
+                    <span className="min-w-0 flex-1">
+                      <span className="block break-words text-base font-semibold sm:text-lg">{c.name}</span>
+                      <span className="block text-sm text-muted-foreground">{count} öğrenci</span>
+                    </span>
+                    <ChevronRight className="size-5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary" />
                   </button>
-                  {open && (
-                    <div className="divide-y bg-background/50 px-4 sm:px-6">
-                      {list.length === 0 && <p className="py-5 text-sm text-muted-foreground">Öğrenci yok.</p>}
-                      {list.map((s) => <StudentRow key={s.id} student={s} editable />)}
-                    </div>
-                  )}
-                </section>
-              );
-            })}
-          </div>
+                );
+              })}
+            </div>
+          )}
         </>
+        )
       )}
     </AppShell>
   );
