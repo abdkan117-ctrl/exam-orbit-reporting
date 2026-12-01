@@ -59,7 +59,12 @@ function AuthPage() {
   }
 
   return (
-    <div className="grid min-h-screen lg:grid-cols-2">
+    <div className="flex min-h-screen flex-col bg-hero lg:grid lg:grid-cols-2 lg:bg-background">
+      <div className="flex flex-1 flex-col justify-center px-6 pb-16 pt-24 text-primary-foreground lg:hidden">
+        <p className="text-sm font-semibold uppercase tracking-[0.08em] text-gold">{region.data ?? ""}</p>
+        <h1 className="mt-4 font-display text-[2.6rem] font-bold leading-[1.1]">İmtihan ve<br />Sıralama Sistemi</h1>
+        <p className="mt-6 text-base text-primary-foreground/80">Aylık ve yıllık sıralamalar tek yerde.</p>
+      </div>
       <div className="bg-hero order-2 hidden flex-col justify-between p-16 text-primary-foreground lg:flex">
         <p className="text-sm font-semibold uppercase tracking-[0.2em] text-gold">{region.data ?? ""}</p>
         <div>
@@ -68,15 +73,11 @@ function AuthPage() {
         </div>
         <p className="text-sm text-primary-foreground/60">Kurslar • Öğrenciler • İmtihanlar • Sıralamalar</p>
       </div>
-      <div className="flex items-center justify-center px-5 py-12">
-        <form onSubmit={submit} className="w-full max-w-md space-y-5 rounded-3xl border bg-card p-8 shadow-card sm:p-10">
-          <div className="lg:hidden">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">{region.data ?? ""}</p>
-            <p className="font-display text-3xl font-semibold">İmtihan ve Sıralama</p>
-          </div>
+      <div className="rounded-t-[2rem] bg-card px-6 pb-10 pt-9 lg:flex lg:items-center lg:justify-center lg:rounded-none lg:bg-transparent lg:px-5 lg:py-12">
+        <form onSubmit={submit} className="w-full max-w-md space-y-5 lg:rounded-3xl lg:border lg:bg-card lg:p-10 lg:shadow-card">
           <div>
             <h2 className="text-3xl font-bold">{needsSetup ? "Yönetici hesabı oluştur" : "Giriş yap"}</h2>
-            <p className="mt-1 text-sm text-muted-foreground">
+            <p className="mt-1 hidden text-sm text-muted-foreground lg:block">
               {needsSetup
                 ? "İlk kurulum: bu hesap bütün kursları ve puanları yönetir."
                 : "Yönetici veya kurs sorumlusu hesabınızla girin."}
@@ -84,14 +85,14 @@ function AuthPage() {
           </div>
           <div className="space-y-2">
             <Label htmlFor="email">E-posta</Label>
-            <Input id="email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="h-11" />
+            <Input id="email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="h-13 rounded-2xl bg-background text-base lg:h-11 lg:rounded-md" />
           </div>
           <div className="space-y-2">
             <Label htmlFor="password">Şifre</Label>
-            <Input id="password" type="password" required minLength={needsSetup ? 8 : 1} value={password} onChange={(e) => setPassword(e.target.value)} className="h-11" />
+            <Input id="password" type="password" required minLength={needsSetup ? 8 : 1} value={password} onChange={(e) => setPassword(e.target.value)} className="h-13 rounded-2xl bg-background text-base lg:h-11 lg:rounded-md" />
             {needsSetup && <p className="text-xs text-muted-foreground">En az 8 karakter.</p>}
           </div>
-          <Button type="submit" className="h-11 w-full text-base" disabled={busy || setup.isLoading}>
+          <Button type="submit" className="h-14 w-full rounded-2xl text-base lg:h-11 lg:rounded-md" disabled={busy || setup.isLoading}>
             {busy ? "Lütfen bekleyin…" : needsSetup ? "Hesabı oluştur ve gir" : "Giriş yap"}
           </Button>
         </form>

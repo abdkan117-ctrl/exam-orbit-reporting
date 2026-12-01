@@ -86,7 +86,7 @@ export function RankingsView({ data, initialCourseId }: { data: RankingsInput; i
         <TabsContent value="courses" className="mt-4 space-y-3">
           {r.courses.length === 0 && <EmptyState>Bu dönem için sonuç yok.</EmptyState>}
           {r.courses.map((c) => (
-            <Card key={c.course_id} className="course-stripe flex items-center gap-4 px-4 py-4 sm:px-5" style={courseColorVar(r.courseIds, c.course_id)}>
+            <Card key={c.course_id} className="flex items-center gap-4 px-4 py-4 sm:px-5">
               <RankBadge rank={c.rank} />
               <div className="min-w-0 flex-1">
                 <p className="truncate font-display text-lg font-semibold">{trUpper(r.courseName.get(c.course_id) ?? "")}</p>
@@ -104,24 +104,27 @@ export function RankingsView({ data, initialCourseId }: { data: RankingsInput; i
           {r.general.length === 0 ? (
             <EmptyState>Bu dönem için sonuç yok.</EmptyState>
           ) : (
-            <Card className="divide-y overflow-hidden">
+            <div className="space-y-3">
               {r.general.map((g) => {
                 const s = r.studentMap.get(g.student_id)!;
                 return (
-                  <div key={g.student_id} className="flex items-center gap-3 px-4 py-3" style={courseColorVar(r.courseIds, g.course_id)}>
-                    <RankBadge rank={g.rank} />
+                  <Card key={g.student_id} className="flex items-center gap-4 px-4 py-4 sm:px-5">
+                    <span className="[&>span]:size-11 [&>span]:text-base"><RankBadge rank={g.rank} /></span>
                     <div className="min-w-0 flex-1">
-                      <p className="student-name truncate">{fullName(s)}</p>
-                      <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
-                        <span className="course-dot inline-block size-2 rounded-full" />
-                        {r.courseName.get(g.course_id)}
+                      <p className="truncate text-lg font-semibold">{fullName(s)}</p>
+                      <p className="text-sm text-muted-foreground">
+                        {r.courseName.get(g.course_id)} • Kıraat {fmt(g.kiraat)} &nbsp;Ezber {fmt(g.ezber)}
+                        <br className="sm:hidden" /><span className="hidden sm:inline"> &nbsp;</span>İlmihal {fmt(g.ilmihal)} &nbsp;Siyer {fmt(g.siyer)}
                       </p>
                     </div>
-                    <span className="text-xl font-extrabold">{fmt(g.total)}</span>
-                  </div>
+                    <div className="shrink-0 text-right">
+                      <p className="text-2xl font-extrabold text-primary">{fmt(g.total)}</p>
+                      <p className="text-xs text-muted-foreground">Toplam</p>
+                    </div>
+                  </Card>
                 );
               })}
-            </Card>
+            </div>
           )}
         </TabsContent>
 

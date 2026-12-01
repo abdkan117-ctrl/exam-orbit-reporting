@@ -2,7 +2,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import type { CSSProperties, ReactNode } from "react";
 import {
-  BarChart3, BookOpen, ClipboardList, FileDown, Home, LogOut, Settings, Trophy, Users,
+  BarChart3, BookOpen, ClipboardList, FileDown, Home, LogOut, Settings, SlidersHorizontal, Trophy, Users,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useMe } from "@/lib/data";
@@ -36,10 +36,20 @@ export function AppShell({ children, title, actions }: { children: ReactNode; ti
         { to: "/pdf", label: "PDF", icon: FileDown },
       ] as const;
 
+  const tabs = me?.isAdmin
+    ? [
+        { to: "/panel", label: "Ana Sayfa", icon: Home },
+        { to: "/kurslar", label: "Kurslar", icon: BookOpen },
+        { to: "/imtihanlar", label: "İmtihan", icon: ClipboardList },
+        { to: "/siralama", label: "Sıralama", icon: Trophy },
+        { to: "/ayarlar", label: "Ayarlar", icon: SlidersHorizontal },
+      ] as const
+    : items;
+
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen pb-24 sm:pb-0">
       <header className="bg-hero text-primary-foreground">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 pb-4 pt-6 sm:px-6">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 pb-5 pt-10 sm:px-6 sm:pb-4 sm:pt-6">
           <Link to="/panel" className="min-w-0">
             <p className="truncate text-xs font-semibold uppercase tracking-[0.18em] text-gold">{region ?? "Mıntıka"}</p>
             <p className="font-display text-xl font-bold leading-tight sm:text-3xl">İmtihan ve Sıralama</p>
@@ -49,12 +59,12 @@ export function AppShell({ children, title, actions }: { children: ReactNode; ti
               await supabase.auth.signOut();
               navigate({ to: "/auth" });
             }}
-            className="inline-flex shrink-0 items-center gap-2 rounded-full border border-primary-foreground/30 px-4 py-2 text-sm font-medium transition hover:bg-primary-foreground/10"
+            className="inline-flex shrink-0 items-center gap-2 rounded-full border border-primary-foreground/30 p-3 sm:px-4 sm:py-2 text-sm font-medium transition hover:bg-primary-foreground/10"
           >
-            <LogOut className="size-4" /> <span className="hidden sm:inline">Çıkış</span>
+            <LogOut className="size-5 sm:size-4" /> <span className="hidden sm:inline">Çıkış</span>
           </button>
         </div>
-        <nav className="mx-auto max-w-7xl overflow-x-auto px-2 sm:px-4">
+        <nav className="mx-auto hidden max-w-7xl sm:block overflow-x-auto px-2 sm:px-4">
           <ul className="flex gap-2 pb-4">
             {items.map(({ to, label, icon: Icon }) => (
               <li key={to}>
@@ -80,6 +90,18 @@ export function AppShell({ children, title, actions }: { children: ReactNode; ti
         )}
         {children}
       </main>
+      <nav className="fixed inset-x-0 bottom-0 z-40 border-t bg-card pb-[env(safe-area-inset-bottom)] sm:hidden" aria-label="Alt menü">
+        <ul className="flex">
+          {tabs.map(({ to, label, icon: Icon }) => (
+            <li key={to} className="flex-1">
+              <Link to={to} className="group flex flex-col items-center gap-1 py-2.5 text-xs font-medium text-muted-foreground" activeProps={{ className: "!text-primary font-bold" }}>
+                <span className="grid h-8 w-14 place-items-center rounded-full group-aria-[current=page]:bg-primary/10"><Icon className="size-5" /></span>
+                {label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
     </div>
   );
 }
