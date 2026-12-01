@@ -1,6 +1,6 @@
 # Mıntıka İmtihan ve Sıralama Sistemi — Yol Haritası
 
-- [ ] Kurslar, kurs ayrıntısı ve öğrenciler: renkli kenarları kaldır, sade liste görünümünü bilgisayarda ve telefonda kontrol et
+- [x] Kurslar, kurs ayrıntısı ve öğrenciler: sade liste görünümü bilgisayarda ve telefonda kontrol edildi
 
 - [x] Veritabanı: kurslar, öğrenciler, aylık imtihanlar, hata türleri, sonuçlar, roller, paylaşım linki
 - [x] Giriş: yönetici + kurs sorumlusu hesapları
