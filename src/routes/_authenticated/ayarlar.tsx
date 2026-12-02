@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { Plus, RefreshCw, Save, Trash2, UserPlus } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { AppShell, Card, EmptyState } from "@/components/AppShell";
+import { AppShell, EmptyState } from "@/components/AppShell";
 import { ShareDialog } from "@/components/ShareDialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -41,11 +41,11 @@ const toNum = (v: string) => {
 
 function Section({ title, text, children }: { title: string; text?: string; children: React.ReactNode }) {
   return (
-    <Card className="p-5">
+    <section className="border-b pb-6 last:border-b-0">
       <h2 className="text-xl font-semibold">{title}</h2>
       {text && <p className="mb-4 mt-1 text-sm text-muted-foreground">{text}</p>}
       {children}
-    </Card>
+    </section>
   );
 }
 
@@ -107,10 +107,10 @@ function RegionSettings() {
 
   return (
     <Section title="Bölge ve Mıntıka">
-      <form onSubmit={save} className="flex flex-wrap gap-2">
+      <form onSubmit={save} className="mt-4 grid items-end gap-3 sm:grid-cols-[1fr_1fr_auto]">
         <label className="min-w-0 flex-1 space-y-1">Bölge<Input aria-label="Bölge adı" value={bolge} onChange={(e) => setBolge(e.target.value)} maxLength={80} className="h-11 text-base" /></label>
         <label className="min-w-0 flex-1 space-y-1">Mıntıka<Input aria-label="Mıntıka adı" value={name} onChange={(e) => setName(e.target.value)} maxLength={80} className="h-11 text-base" /></label>
-        <Button type="submit" className="h-11 self-end" disabled={!name.trim() || (name.trim() === data?.region_name && bolge.trim() === data?.bolge_name)}><Save /> Kaydet</Button>
+        <Button type="submit" className="h-11 justify-self-start" disabled={!name.trim() || (name.trim() === data?.region_name && bolge.trim() === data?.bolge_name)}><Save /> Kaydet</Button>
       </form>
     </Section>
   );

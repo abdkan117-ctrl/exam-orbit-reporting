@@ -27,7 +27,7 @@ export function PeriodSelect({ exams, value, onChange }: { exams: Exam[]; value:
   const years = [...new Set(sorted.map((e) => e.exam_year))];
   return (
     <Select value={periodKey(value)} onValueChange={(v) => { const p = parsePeriod(v); if (p) onChange(p); }}>
-      <SelectTrigger className="h-10 w-[220px] bg-card">
+      <SelectTrigger aria-label="İmtihan dönemi" className="h-11 w-[220px] max-w-full bg-card">
         <SelectValue placeholder="Dönem seçin" />
       </SelectTrigger>
       <SelectContent>

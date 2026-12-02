@@ -103,29 +103,22 @@ function AnalysisPage() {
       {courses.length > 1 || isAdmin ? (
         <div className="mb-5 flex flex-wrap gap-2">
           {isAdmin && (
-            <button
+            <Button variant={selected === REGION ? "default" : "outline"}
               onClick={() => setPick(REGION)}
-              className={cn(
-                "rounded-full border px-3 py-1.5 text-sm font-semibold transition",
-                selected === REGION ? "border-transparent bg-primary text-primary-foreground" : "bg-card hover:bg-secondary",
-              )}
+              aria-pressed={selected === REGION}
             >
               Mıntıka geneli
-            </button>
+            </Button>
           )}
           {courses.map((c) => (
-            <button
+            <Button variant={selected === c.id ? "default" : "outline"}
               key={c.id}
               onClick={() => setPick(c.id)}
-              style={courseColorVar(ids, c.id)}
-              className={cn(
-                "inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm font-semibold transition",
-                selected === c.id ? "course-tint border-transparent course-text" : "bg-card hover:bg-secondary",
-              )}
+              aria-pressed={selected === c.id}
+              className="h-auto min-h-11 whitespace-normal text-left"
             >
-              <span className="course-dot size-2 rounded-full" />
               {c.name}
-            </button>
+            </Button>
           ))}
         </div>
       ) : null}

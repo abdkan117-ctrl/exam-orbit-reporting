@@ -2,11 +2,11 @@ import { useMemo, useState } from "react";
 import { Search } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 import { Card, EmptyState, RankBadge } from "@/components/AppShell";
 import { PeriodSelect, defaultPeriod, periodLabel } from "@/components/PeriodSelect";
 import { courseColorVar, fmt, fullName, trUpper } from "@/lib/format";
 import { rankCourses, rankStudents, studentScores, type Course, type Exam, type Period, type ResultRow, type Student } from "@/lib/scoring";
-import { cn } from "@/lib/utils";
 
 export interface RankingsInput {
   courses: Course[];
@@ -60,7 +60,8 @@ export function RankingsView({ data, initialCourseId }: { data: RankingsInput; i
       {found.length > 0 && (
         <Card className="divide-y">
           {found.slice(0, 8).map((g) => {
-            const s = r.studentMap.get(g.student_id)!;
+            const s = r.studentMap.get(g.student_id);
+            if (!s) return null;
             return (
               <div key={g.student_id} className="flex flex-wrap items-center gap-x-6 gap-y-1 px-4 py-3" style={courseColorVar(r.courseIds, g.course_id)}>
                 <span className="student-name min-w-40 flex-1">{fullName(s)}</span>
@@ -77,10 +78,10 @@ export function RankingsView({ data, initialCourseId }: { data: RankingsInput; i
       <p className="text-sm font-medium text-muted-foreground">{periodLabel(period, data.exams)}</p>
 
       <Tabs defaultValue="courses">
-        <TabsList className="h-auto flex-wrap bg-secondary p-1">
-          <TabsTrigger value="courses" className="px-4 py-2">Kurs Sıralaması</TabsTrigger>
-          <TabsTrigger value="general" className="px-4 py-2">Genel Öğrenci Sıralaması</TabsTrigger>
-          <TabsTrigger value="incourse" className="px-4 py-2">Kurs İçi Sıralama</TabsTrigger>
+        <TabsList className="grid h-auto w-full grid-cols-3 p-1 sm:inline-flex sm:w-auto">
+          <TabsTrigger value="courses" className="px-2 sm:px-4"><span className="sm:hidden">Kurslar</span><span className="hidden sm:inline">Kurs Sıralaması</span></TabsTrigger>
+          <TabsTrigger value="general" className="px-2 sm:px-4"><span className="sm:hidden">Öğrenciler</span><span className="hidden sm:inline">Genel Öğrenci Sıralaması</span></TabsTrigger>
+          <TabsTrigger value="incourse" className="px-2 sm:px-4"><span className="sm:hidden">Kurs içi</span><span className="hidden sm:inline">Kurs İçi Sıralama</span></TabsTrigger>
         </TabsList>
 
         <TabsContent value="courses" className="mt-4 space-y-3">
@@ -106,12 +107,13 @@ export function RankingsView({ data, initialCourseId }: { data: RankingsInput; i
           ) : (
             <div className="space-y-3">
               {r.general.map((g) => {
-                const s = r.studentMap.get(g.student_id)!;
+                const s = r.studentMap.get(g.student_id);
+                if (!s) return null;
                 return (
                   <Card key={g.student_id} className="flex items-center gap-4 px-4 py-4 sm:px-5">
                     <span className="[&>span]:size-11 [&>span]:text-base"><RankBadge rank={g.rank} /></span>
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-lg font-semibold">{fullName(s)}</p>
+                      <p className="break-words text-base font-semibold sm:text-lg">{fullName(s)}</p>
                       <p className="text-sm text-muted-foreground">
                         {r.courseName.get(g.course_id)} • Kıraat {fmt(g.kiraat)} &nbsp;Ezber {fmt(g.ezber)}
                         <br className="sm:hidden" /><span className="hidden sm:inline"> &nbsp;</span>İlmihal {fmt(g.ilmihal)} &nbsp;Siyer {fmt(g.siyer)}
@@ -131,18 +133,14 @@ export function RankingsView({ data, initialCourseId }: { data: RankingsInput; i
         <TabsContent value="incourse" className="mt-4 space-y-4">
           <div className="flex flex-wrap gap-2">
             {data.courses.map((c) => (
-              <button
+              <Button variant={courseTab === c.id ? "default" : "outline"}
                 key={c.id}
                 onClick={() => setCourseTab(c.id)}
-                style={courseColorVar(r.courseIds, c.id)}
-                className={cn(
-                  "inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm font-semibold transition",
-                  courseTab === c.id ? "course-tint border-transparent course-text" : "bg-card hover:bg-secondary",
-                )}
+                aria-pressed={courseTab === c.id}
+                className="h-auto min-h-11 whitespace-normal text-left"
               >
-                <span className="course-dot size-2 rounded-full" />
                 {c.name}
-              </button>
+              </Button>
             ))}
           </div>
           {courseTab && (() => {
@@ -164,7 +162,8 @@ export function RankingsView({ data, initialCourseId }: { data: RankingsInput; i
                 ) : (
                   <div className="divide-y">
                     {rows.map((g: { student_id: string; rank: number; total: number }) => {
-                      const s = r.studentMap.get(g.student_id)!;
+                      const s = r.studentMap.get(g.student_id);
+                      if (!s) return null;
                       const gen = r.general.find((x) => x.student_id === g.student_id);
                       return (
                         <div key={g.student_id} className="flex items-center gap-3 px-5 py-3">

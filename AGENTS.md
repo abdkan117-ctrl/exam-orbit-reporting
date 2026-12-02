@@ -36,3 +36,4 @@ use the editor.
 - Course managers see only their course through database row rules; pages read with the browser client and rely on those rules rather than client-side filtering.
 - Sheet texts and error snapshots are shared through `src/lib/sheet.ts`; retain saved deductions when editing old results so settings cannot silently rewrite historical scores.
 - The exam detail route delegates result writes to SheetPhotoImport and keeps PDF exports separate, so photo review is the single entry path without duplicate draft state.
+- Keep primary mobile navigation and the secondary-page sheet in AppShell, using shared Button controls; every existing section stays reachable without crowding the bottom bar.

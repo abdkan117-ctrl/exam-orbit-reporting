@@ -53,17 +53,17 @@ function ExamsPage() {
 
   return (
     <AppShell title="İmtihanlar">
-      <Card className="mb-6 flex flex-wrap items-center gap-2 p-3">
+      <section className="mb-6 grid grid-cols-2 items-center gap-3 border-b pb-6 sm:flex sm:flex-wrap" aria-label="Yeni imtihan">
         <Select value={month} onValueChange={setMonth}>
-          <SelectTrigger className="h-11 w-40"><SelectValue /></SelectTrigger>
+          <SelectTrigger aria-label="İmtihan ayı" className="h-11 w-full sm:w-40"><SelectValue /></SelectTrigger>
           <SelectContent>{MONTHS_TR.map((m, i) => <SelectItem key={m} value={String(i + 1)}>{m}</SelectItem>)}</SelectContent>
         </Select>
         <Select value={year} onValueChange={setYear}>
-          <SelectTrigger className="h-11 w-28"><SelectValue /></SelectTrigger>
+          <SelectTrigger aria-label="İmtihan yılı" className="h-11 w-full sm:w-28"><SelectValue /></SelectTrigger>
           <SelectContent>{years.map((y) => <SelectItem key={y} value={String(y)}>{y}</SelectItem>)}</SelectContent>
         </Select>
-        <Button className="h-11" onClick={create}><CalendarPlus /> Yeni aylık imtihan</Button>
-      </Card>
+        <Button className="col-span-2 h-11" onClick={create}><CalendarPlus /> Yeni aylık imtihan</Button>
+      </section>
 
       {exams.length === 0 ? (
         <EmptyState>Henüz imtihan yok. Yukarıdan ay seçip ilk imtihanı oluşturun.</EmptyState>

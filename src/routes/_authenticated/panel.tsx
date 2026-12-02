@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { BarChart3, BookOpen, ChevronRight, ClipboardList, FileDown, Share2, Trophy, Users, type LucideIcon } from "lucide-react";
 import { AppShell, Card, RankBadge } from "@/components/AppShell";
 import { ShareDialog } from "@/components/ShareDialog";
+import { Button } from "@/components/ui/button";
 import { defaultPeriod, periodLabel } from "@/components/PeriodSelect";
 import { useRankings } from "@/components/RankingsView";
 import { rankingsQuery, useMe } from "@/lib/data";
@@ -24,8 +25,8 @@ export const Route = createFileRoute("/_authenticated/panel")({
 
 function Tile({ to, icon: Icon, title, text }: { to: NonNullable<LinkProps["to"]>; icon: LucideIcon; title: string; text: string }) {
   return (
-    <Link to={to} className="group flex items-center gap-4 rounded-2xl border bg-card p-4 shadow-card transition hover:-translate-y-0.5 hover:shadow-lift sm:p-5">
-      <span className="inline-flex size-12 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary transition group-hover:bg-primary group-hover:text-primary-foreground">
+    <Link to={to} className="group flex min-h-24 items-center gap-4 rounded-lg border bg-card p-4 shadow-xs transition-colors hover:border-primary/30 hover:bg-muted/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:p-5">
+      <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary">
         <Icon className="size-5" />
       </span>
       <span className="min-w-0 flex-1">
@@ -52,9 +53,9 @@ function Panel() {
       actions={isAdmin && (
         <ShareDialog
           trigger={
-            <button className="hidden items-center gap-2 rounded-xl bg-gold px-5 py-2.5 font-semibold text-accent-foreground shadow-card transition hover:brightness-95 sm:inline-flex">
+            <Button variant="gold" className="hidden sm:inline-flex">
               <Share2 className="size-4" /> Sıralamayı Paylaş
-            </button>
+            </Button>
           }
         />
       )}
@@ -71,15 +72,15 @@ function Panel() {
         </Card>
         <Card className="min-w-0 p-4 sm:p-5">
           <p className="truncate text-sm text-muted-foreground">Son imtihan</p>
-          <p className="mt-1 truncate text-2xl font-extrabold sm:text-3xl">{data && period ? (() => { const l = periodLabel(period, data.exams).replace(" İmtihanı", ""); return <><span className="sm:hidden">{l.split(" ")[0]}</span><span className="hidden sm:inline">{l}</span></>; })() : "—"}</p>
+          <p className="mt-1 break-words text-lg font-extrabold sm:text-3xl">{data && period ? (() => { const l = periodLabel(period, data.exams).replace(" İmtihanı", ""); return <><span className="sm:hidden">{l.split(" ")[0]}</span><span className="hidden sm:inline">{l}</span></>; })() : "—"}</p>
         </Card>
       </section>
       {isAdmin && (
         <ShareDialog
           trigger={
-            <button className="mb-8 flex w-full items-center justify-center gap-2 rounded-xl bg-gold py-3.5 font-semibold text-accent-foreground shadow-card sm:hidden">
+            <Button variant="gold" className="mb-8 h-12 w-full sm:hidden">
               <Share2 className="size-5" /> Sıralamayı Paylaş
-            </button>
+            </Button>
           }
         />
       )}

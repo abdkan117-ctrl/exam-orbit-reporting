@@ -35,7 +35,7 @@ function StudentsPage() {
   const filtered = needle ? students.filter((s) => fullName(s).toLocaleLowerCase("tr").includes(needle)) : students;
 
   return (
-    <AppShell title="Öğrenciler" actions={courses.length > 0 && <Dialog>
+    <AppShell title="Öğrenciler" actions={!selected && courses.length > 0 && <Dialog>
       <DialogTrigger asChild><Button><Plus /> Öğrenci ekle</Button></DialogTrigger>
       <DialogContent className="rounded-lg"><DialogHeader><DialogTitle>Yeni öğrenci</DialogTitle></DialogHeader><AddStudentForm courses={courses} /></DialogContent>
     </Dialog>}>
@@ -44,9 +44,9 @@ function StudentsPage() {
       ) : (
         selected ? (
           <div>
-            <button type="button" onClick={() => setOpenId(null)} className="mb-5 inline-flex items-center gap-1 rounded-full py-2 pr-4 text-sm font-medium text-muted-foreground transition-colors hover:text-primary">
+            <Button variant="ghost" type="button" onClick={() => setOpenId(null)} className="mb-5 -ml-2 gap-1 px-2 text-muted-foreground hover:text-primary">
               <ChevronLeft className="size-5" /> Kurslar
-            </button>
+            </Button>
             <div className="mb-6 flex items-center gap-4">
               <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-primary/10 text-xl font-bold text-primary">{selected.name.charAt(0).toLocaleUpperCase("tr-TR")}</span>
               <div className="min-w-0">
@@ -88,14 +88,14 @@ function StudentsPage() {
               {courses.map((c) => {
                 const count = students.filter((s) => s.course_id === c.id).length;
                 return (
-                  <button key={c.id} type="button" onClick={() => setOpenId(c.id)} className="group flex min-h-[4.5rem] w-full items-center gap-4 px-4 py-4 text-left transition-colors hover:bg-muted/40 sm:px-6">
+                  <Button variant="ghost" key={c.id} type="button" onClick={() => setOpenId(c.id)} className="group h-auto min-h-[4.5rem] w-full justify-start gap-4 whitespace-normal rounded-none px-4 py-4 text-left hover:bg-muted/40 sm:px-6">
                     <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-primary/10 font-bold text-primary">{c.name.charAt(0).toLocaleUpperCase("tr-TR")}</span>
                     <span className="min-w-0 flex-1">
                       <span className="block break-words text-base font-semibold sm:text-lg">{c.name}</span>
                       <span className="block text-sm text-muted-foreground">{count} öğrenci</span>
                     </span>
                     <ChevronRight className="size-5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary" />
-                  </button>
+                  </Button>
                 );
               })}
             </div>

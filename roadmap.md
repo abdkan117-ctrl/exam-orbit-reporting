@@ -1,5 +1,7 @@
 # Mıntıka İmtihan ve Sıralama Sistemi — Yol Haritası
 
+- [ ] Uygulama genelindeki düğmeleri ve alt menüyü iyileştir; tüm sayfalara erişimi telefon ve bilgisayarda doğrula
+
 - [x] Kurslar, kurs ayrıntısı ve öğrenciler: sade liste görünümü bilgisayarda ve telefonda kontrol edildi
 
 - [x] Veritabanı: kurslar, öğrenciler, aylık imtihanlar, hata türleri, sonuçlar, roller, paylaşım linki
