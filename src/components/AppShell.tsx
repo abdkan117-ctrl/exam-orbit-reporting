@@ -2,7 +2,7 @@ import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState, type CSSProperties, type ReactNode } from "react";
 import {
-  BarChart3, BookOpen, ChevronRight, ClipboardList, FileDown, Home, LogOut, MoreHorizontal, Settings, Trophy, Users,
+  BarChart3, BookOpen, ClipboardList, FileDown, Home, LogOut, MoreHorizontal, Settings, Trophy, Users,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useMe } from "@/lib/data";
@@ -59,7 +59,7 @@ export function AppShell({ children, title, actions }: { children: ReactNode; ti
   const secondaryActive = secondaryItems.some((item) => pathname === item.to || pathname.startsWith(`${item.to}/`));
 
   return (
-    <div className="min-h-dvh pb-[calc(5.5rem+env(safe-area-inset-bottom))] sm:pb-0">
+    <div className="min-h-dvh pb-[calc(6.5rem+env(safe-area-inset-bottom))] sm:pb-0">
       <a href="#ana-icerik" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-card focus:p-3 focus:text-primary">İçeriğe geç</a>
       <header className="bg-hero text-primary-foreground">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-5 pb-5 pt-[max(1.5rem,env(safe-area-inset-top))] sm:px-6 sm:pb-4 sm:pt-6">
@@ -106,38 +106,37 @@ export function AppShell({ children, title, actions }: { children: ReactNode; ti
         )}
         {children}
       </main>
-      <nav className="fixed inset-x-0 bottom-0 z-40 border-t bg-card/95 px-2 pb-[env(safe-area-inset-bottom)] shadow-navigation backdrop-blur-xl sm:hidden" aria-label="Alt menü">
-        <ul className="mx-auto flex max-w-lg">
+      <nav className="fixed inset-x-0 bottom-0 z-40 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:hidden" aria-label="Alt menü">
+        <ul className="mx-auto flex max-w-md items-center gap-1 rounded-2xl border bg-card/95 p-1.5 shadow-lift backdrop-blur-xl">
           {tabs.map(({ to, label, icon: Icon }) => (
-            <li key={to} className="flex-1">
-              <Link to={to} activeOptions={{ exact: to === "/panel" }} className="group flex h-[4.5rem] touch-manipulation flex-col items-center justify-center gap-1 rounded-lg text-[10px] font-medium text-muted-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" activeProps={{ className: "!text-primary font-bold" }}>
-                <span className="grid h-8 w-12 place-items-center rounded-full transition-colors group-aria-[current=page]:bg-primary-soft"><Icon className="size-[22px] group-aria-[current=page]:stroke-[2.5]" /></span>
-                {to === "/imtihanlar" ? "İmtihan" : label}
+            <li key={to} className="min-w-0 flex-1">
+              <Link to={to} activeOptions={{ exact: to === "/panel" }} className="group flex h-14 touch-manipulation flex-col items-center justify-center gap-0.5 rounded-xl text-[11px] font-medium text-muted-foreground transition-all duration-200 active:scale-95 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring aria-[current=page]:bg-primary aria-[current=page]:font-semibold aria-[current=page]:text-primary-foreground">
+                <Icon className="size-[22px] shrink-0 group-aria-[current=page]:stroke-[2.4]" />
+                <span className="max-w-full truncate px-1">{to === "/imtihanlar" ? "İmtihan" : label}</span>
               </Link>
             </li>
           ))}
           {secondaryItems.length > 0 && (
-            <li className="flex-1">
+            <li className="min-w-0 flex-1">
               <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
                 <SheetTrigger asChild>
-                  <Button variant="ghost" aria-label="Diğer sayfalar" className={cn("h-[4.5rem] w-full flex-col gap-1 rounded-lg px-0 text-[10px] text-muted-foreground hover:bg-transparent", secondaryActive && "text-primary")}>
-                    <span className={cn("grid h-8 w-12 place-items-center rounded-full", secondaryActive && "bg-primary-soft")}><MoreHorizontal className="size-[22px]!" /></span>
+                  <Button variant="ghost" aria-label="Diğer sayfalar" className={cn("h-14 w-full flex-col gap-0.5 rounded-xl px-0 text-[11px] font-medium text-muted-foreground hover:bg-muted active:scale-95", secondaryActive && "bg-primary font-semibold text-primary-foreground hover:bg-primary hover:text-primary-foreground")}>
+                    <MoreHorizontal className="size-[22px]!" />
                     Diğer
                   </Button>
                 </SheetTrigger>
-                <SheetContent side="bottom" className="max-h-[85dvh] overflow-y-auto rounded-t-2xl bg-card px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-6">
-                  <SheetHeader className="mb-5 text-left">
-                    <SheetTitle>Diğer</SheetTitle>
+                <SheetContent side="bottom" className="max-h-[85dvh] overflow-y-auto rounded-t-3xl bg-card px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-3">
+                  <div className="mx-auto mb-4 h-1.5 w-10 rounded-full bg-muted" aria-hidden />
+                  <SheetHeader className="mb-4 p-0 text-left">
+                    <SheetTitle>Diğer sayfalar</SheetTitle>
                     <SheetDescription>{region ?? "Mıntıka"}</SheetDescription>
                   </SheetHeader>
-                  <div className="divide-y">
+                  <div className="grid grid-cols-2 gap-3">
                     {secondaryItems.map(({ to, label, icon: Icon }) => (
-                      <Button key={to} asChild variant="ghost" className="h-16 w-full justify-start px-2">
-                        <Link to={to} onClick={() => setMenuOpen(false)} activeProps={{ className: "text-primary" }}>
-                          <span className="grid size-10 place-items-center rounded-lg bg-muted text-primary"><Icon className="size-5!" /></span>
-                          <span className="flex-1">{label}</span><ChevronRight className="text-muted-foreground" />
-                        </Link>
-                      </Button>
+                      <Link key={to} to={to} onClick={() => setMenuOpen(false)} className="flex h-24 touch-manipulation flex-col items-start justify-between rounded-2xl border bg-background p-4 font-semibold transition-all active:scale-[0.97] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring aria-[current=page]:border-primary aria-[current=page]:bg-primary-soft aria-[current=page]:text-primary">
+                        <span className="grid size-10 place-items-center rounded-xl bg-primary-soft text-primary"><Icon className="size-5" /></span>
+                        {label}
+                      </Link>
                     ))}
                   </div>
                 </SheetContent>
