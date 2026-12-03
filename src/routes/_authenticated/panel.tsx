@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { defaultPeriod, periodLabel } from "@/components/PeriodSelect";
 import { useRankings } from "@/components/RankingsView";
 import { rankingsQuery, useMe } from "@/lib/data";
-import { courseColorVar, fmt, trUpper } from "@/lib/format";
+import { fmt, trUpper } from "@/lib/format";
 
 export const Route = createFileRoute("/_authenticated/panel")({
   head: () => ({
@@ -86,7 +86,7 @@ function Panel() {
       )}
 
       {!isAdmin && me?.courseId && (
-        <Card className="course-stripe mb-8 p-5" style={courseColorVar(r.courseIds, me.courseId)}>
+        <Card className="mb-8 p-5">
           <p className="text-sm text-muted-foreground">Kursunuz</p>
           <p className="font-display text-2xl font-semibold">{trUpper(r.courseName.get(me.courseId) ?? "")}</p>
           {myStanding ? (

@@ -56,6 +56,7 @@ export function AppShell({ children, title, actions }: { children: ReactNode; ti
     ? items.filter((item) => ["/panel", "/kurslar", "/imtihanlar", "/siralama"].includes(item.to))
     : items;
   const secondaryItems = me?.isAdmin ? items.filter((item) => !tabs.some((tab) => tab.to === item.to)) : [];
+  const showMore = !!me;
   const secondaryActive = secondaryItems.some((item) => pathname === item.to || pathname.startsWith(`${item.to}/`));
 
   return (
@@ -73,7 +74,7 @@ export function AppShell({ children, title, actions }: { children: ReactNode; ti
             disabled={signingOut}
             aria-label="Çıkış yap"
             title="Çıkış yap"
-            className="shrink-0 border border-primary-foreground/20 px-3 text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground"
+            className="hidden shrink-0 border border-primary-foreground/20 px-3 sm:inline-flex text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground"
           >
             <LogOut className="size-5 sm:size-4" /> <span className="hidden sm:inline">Çıkış</span>
           </Button>
@@ -116,7 +117,7 @@ export function AppShell({ children, title, actions }: { children: ReactNode; ti
               </Link>
             </li>
           ))}
-          {secondaryItems.length > 0 && (
+          {showMore && (
             <li className="min-w-0 flex-1">
               <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
                 <SheetTrigger asChild>
@@ -139,6 +140,9 @@ export function AppShell({ children, title, actions }: { children: ReactNode; ti
                       </Link>
                     ))}
                   </div>
+                  <Button variant="outline" onClick={signOut} disabled={signingOut} className="mt-4 h-12 w-full rounded-2xl text-destructive hover:text-destructive">
+                    <LogOut /> Çıkış yap
+                  </Button>
                 </SheetContent>
               </Sheet>
             </li>

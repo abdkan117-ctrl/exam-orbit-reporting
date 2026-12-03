@@ -211,8 +211,8 @@ function CourseView({ name, style, scores, studentMap, onPdf }: {
   const ranked = denseRank(scores, (s) => s.total);
   return (
     <div className="space-y-6">
-      <Card className="course-stripe overflow-hidden" style={style}>
-        <div className="course-tint flex flex-wrap items-center justify-between gap-3 px-5 py-4">
+      <Card className="overflow-hidden" style={style}>
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b px-5 py-4">
           <div>
             <p className="font-display text-2xl font-semibold">{trUpper(name)}</p>
             <p className="text-sm text-muted-foreground">{a.studentCount} öğrenci • Genel ortalama <b>{fmt(a.overall)}</b></p>

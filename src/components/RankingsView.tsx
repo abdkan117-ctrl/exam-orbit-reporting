@@ -147,11 +147,11 @@ export function RankingsView({ data, initialCourseId }: { data: RankingsInput; i
             const rows = r.perCourse.get(courseTab) ?? [];
             const standing = r.courses.find((c) => c.course_id === courseTab);
             return (
-              <Card className="course-stripe overflow-hidden" style={courseColorVar(r.courseIds, courseTab)}>
-                <div className="course-tint flex flex-wrap items-center justify-between gap-2 px-5 py-4">
-                  <p className="font-display text-xl font-semibold">{trUpper(r.courseName.get(courseTab) ?? "")}</p>
+              <Card className="overflow-hidden">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b px-5 py-4">
+                  <div className="flex min-w-0 items-center gap-3"><span className="grid size-11 shrink-0 place-items-center rounded-full bg-primary text-lg font-bold text-primary-foreground">{trUpper(r.courseName.get(courseTab) ?? "?").charAt(0)}</span><p className="min-w-0 truncate font-display text-xl font-semibold">{trUpper(r.courseName.get(courseTab) ?? "")}</p></div>
                   {standing && (
-                    <p className="text-sm">
+                    <p className="text-sm text-muted-foreground">
                       Kurs sırası <b>{standing.rank}.</b> • Ortalama <b>{fmt(standing.average)}</b>
                       {standing.gapToFirst > 0 && <> • Birinciyle fark <b>−{fmt(standing.gapToFirst)}</b></>}
                     </p>
