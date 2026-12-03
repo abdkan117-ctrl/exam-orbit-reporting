@@ -2,7 +2,7 @@ import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState, type CSSProperties, type ReactNode } from "react";
 import {
-  BarChart3, BookOpen, ClipboardList, FileDown, Home, LogOut, MoreHorizontal, Settings, Trophy, Users,
+  BarChart3, BookOpen, ChevronRight, ClipboardList, FileDown, Home, LogOut, MoreHorizontal, Settings, Trophy, Users,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useMe } from "@/lib/data";
@@ -57,10 +57,12 @@ export function AppShell({ children, title, actions }: { children: ReactNode; ti
     : items;
   const secondaryItems = me?.isAdmin ? items.filter((item) => !tabs.some((tab) => tab.to === item.to)) : [];
   const showMore = !!me;
-  const secondaryActive = secondaryItems.some((item) => pathname === item.to || pathname.startsWith(`${item.to}/`));
+  // Pathname switches the moment a tab is tapped, before the page finishes loading, so the highlight never lags.
+  const isActive = (to: string) => (to === "/panel" ? pathname === to : pathname === to || pathname.startsWith(`${to}/`));
+  const secondaryActive = secondaryItems.some((item) => isActive(item.to));
 
   return (
-    <div className="min-h-dvh pb-[calc(6.5rem+env(safe-area-inset-bottom))] sm:pb-0">
+    <div className="min-h-dvh pb-[calc(5rem+env(safe-area-inset-bottom))] sm:pb-0">
       <a href="#ana-icerik" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-card focus:p-3 focus:text-primary">İçeriğe geç</a>
       <header className="bg-hero text-primary-foreground">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-5 pb-5 pt-[max(1.5rem,env(safe-area-inset-top))] sm:px-6 sm:pb-4 sm:pt-6">
@@ -107,24 +109,27 @@ export function AppShell({ children, title, actions }: { children: ReactNode; ti
         )}
         {children}
       </main>
-      <nav className="fixed inset-x-0 bottom-0 z-40 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:hidden" aria-label="Alt menü">
-        <ul className="mx-auto flex max-w-md items-center gap-1 rounded-2xl border bg-card/95 p-1.5 shadow-lift backdrop-blur-xl">
-          {tabs.map(({ to, label, icon: Icon }) => (
-            <li key={to} className="min-w-0 flex-1">
-              <Link to={to} activeOptions={{ exact: to === "/panel" }} className="group flex h-14 touch-manipulation flex-col items-center justify-center gap-0.5 rounded-xl text-[11px] font-medium text-muted-foreground transition-all duration-200 active:scale-95 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring aria-[current=page]:bg-primary aria-[current=page]:font-semibold aria-[current=page]:text-primary-foreground">
-                <Icon className="size-[22px] shrink-0 group-aria-[current=page]:stroke-[2.4]" />
-                <span className="max-w-full truncate px-1">{to === "/imtihanlar" ? "İmtihan" : label}</span>
-              </Link>
-            </li>
-          ))}
+      <nav className="fixed inset-x-0 bottom-0 z-40 border-t bg-card/95 pb-[env(safe-area-inset-bottom)] shadow-navigation backdrop-blur-xl sm:hidden" aria-label="Alt menü">
+        <ul className="mx-auto flex max-w-md items-stretch">
+          {tabs.map(({ to, label, icon: Icon }) => {
+            const active = isActive(to);
+            return (
+              <li key={to} className="min-w-0 flex-1">
+                <Link to={to} activeOptions={{ exact: to === "/panel" }} className="group flex h-16 touch-manipulation select-none flex-col items-center justify-center gap-1 focus-visible:outline-hidden">
+                  <TabIcon active={active}><Icon className={cn("size-[22px]", active && "stroke-[2.3]")} /></TabIcon>
+                  <span className={cn("max-w-full truncate px-1 text-[11px] leading-none", active ? "font-semibold text-primary" : "font-medium text-muted-foreground")}>{to === "/imtihanlar" ? "İmtihan" : label}</span>
+                </Link>
+              </li>
+            );
+          })}
           {showMore && (
             <li className="min-w-0 flex-1">
               <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
                 <SheetTrigger asChild>
-                  <Button variant="ghost" aria-label="Diğer sayfalar" className={cn("h-14 w-full flex-col gap-0.5 rounded-xl px-0 text-[11px] font-medium text-muted-foreground hover:bg-muted active:scale-95", secondaryActive && "bg-primary font-semibold text-primary-foreground hover:bg-primary hover:text-primary-foreground")}>
-                    <MoreHorizontal className="size-[22px]!" />
-                    Diğer
-                  </Button>
+                  <button type="button" aria-label="Diğer sayfalar" className="group flex h-16 w-full touch-manipulation select-none flex-col items-center justify-center gap-1 focus-visible:outline-hidden">
+                    <TabIcon active={secondaryActive || menuOpen}><MoreHorizontal className="size-[22px]" /></TabIcon>
+                    <span className={cn("text-[11px] leading-none", secondaryActive || menuOpen ? "font-semibold text-primary" : "font-medium text-muted-foreground")}>Diğer</span>
+                  </button>
                 </SheetTrigger>
                 <SheetContent side="bottom" className="max-h-[85dvh] overflow-y-auto rounded-t-3xl bg-card px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-3">
                   <div className="mx-auto mb-4 h-1.5 w-10 rounded-full bg-muted" aria-hidden />
@@ -132,11 +137,12 @@ export function AppShell({ children, title, actions }: { children: ReactNode; ti
                     <SheetTitle>Diğer sayfalar</SheetTitle>
                     <SheetDescription>{region ?? "Mıntıka"}</SheetDescription>
                   </SheetHeader>
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="overflow-hidden rounded-2xl border bg-background">
                     {secondaryItems.map(({ to, label, icon: Icon }) => (
-                      <Link key={to} to={to} onClick={() => setMenuOpen(false)} className="flex h-24 touch-manipulation flex-col items-start justify-between rounded-2xl border bg-background p-4 font-semibold transition-all active:scale-[0.97] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring aria-[current=page]:border-primary aria-[current=page]:bg-primary-soft aria-[current=page]:text-primary">
-                        <span className="grid size-10 place-items-center rounded-xl bg-primary-soft text-primary"><Icon className="size-5" /></span>
-                        {label}
+                      <Link key={to} to={to} onClick={() => setMenuOpen(false)} className="flex h-14 touch-manipulation items-center gap-3 border-b px-4 font-medium transition-colors last:border-b-0 active:bg-muted focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring aria-[current=page]:text-primary">
+                        <span className="grid size-9 shrink-0 place-items-center rounded-full bg-primary-soft text-primary"><Icon className="size-[18px]" /></span>
+                        <span className="min-w-0 flex-1 truncate">{label}</span>
+                        <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
                       </Link>
                     ))}
                   </div>
@@ -150,6 +156,14 @@ export function AppShell({ children, title, actions }: { children: ReactNode; ti
         </ul>
       </nav>
     </div>
+  );
+}
+
+function TabIcon({ active, children }: { active: boolean; children: ReactNode }) {
+  return (
+    <span className={cn("grid h-8 w-14 place-items-center rounded-full transition-colors duration-150 group-active:bg-muted", active ? "bg-primary-soft text-primary group-active:bg-primary-soft" : "text-muted-foreground")}>
+      {children}
+    </span>
   );
 }
 

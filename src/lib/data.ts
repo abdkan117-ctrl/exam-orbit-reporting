@@ -26,7 +26,8 @@ export interface Me {
 export const meQuery = queryOptions({
   queryKey: ["me"],
   queryFn: async (): Promise<Me | null> => {
-    const { data: u } = await supabase.auth.getUser();
+    const { data: s } = await supabase.auth.getSession();
+    const u = { user: s.session?.user ?? null };
     if (!u.user) return null;
     const [{ data: roles }, { data: mgr }] = await Promise.all([
       supabase.from("user_roles").select("role").eq("user_id", u.user.id),
@@ -39,7 +40,7 @@ export const meQuery = queryOptions({
       courseId: mgr?.course_id ?? null,
     };
   },
-  staleTime: 60_000,
+  staleTime: 5 * 60_000,
 });
 
 export const useMe = () => useQuery(meQuery);
