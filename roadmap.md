@@ -1,5 +1,7 @@
 # Mıntıka İmtihan ve Sıralama Sistemi — Yol Haritası
 
+- [x] Kurslar ve kurs içi sonuçları telefona sığdır; 320, 360, 428 piksel telefon ve bilgisayarda geçici test hesabıyla doğrulandı
+
 - [ ] Uygulama genelindeki düğmeleri ve alt menüyü iyileştir; tüm sayfalara erişimi telefon ve bilgisayarda doğrula
 
 - [x] Kurslar, kurs ayrıntısı ve öğrenciler: sade liste görünümü bilgisayarda ve telefonda kontrol edildi

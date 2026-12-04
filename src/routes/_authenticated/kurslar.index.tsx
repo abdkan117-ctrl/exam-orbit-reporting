@@ -77,17 +77,16 @@ function CoursesPage() {
       {courses.length === 0 ? (
         <EmptyState>Henüz kurs yok. Yukarıdan ilk kursu ekleyin.</EmptyState>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-3">
           {courses.map((c) => {
             const st = r.courses.find((x) => x.course_id === c.id);
             const count = rk?.students.filter((s) => s.course_id === c.id).length ?? 0;
             return (
-              <div key={c.id} className="group relative flex flex-col rounded-2xl border bg-card p-5 shadow-xs transition-shadow hover:shadow-md">
-                <div className="flex items-start gap-4">
-                  <div className="grid size-12 shrink-0 place-items-center rounded-xl bg-primary/10 text-lg font-bold text-primary">{c.name.charAt(0).toLocaleUpperCase("tr-TR")}</div>
-                  <div className="min-w-0 flex-1">
+              <div key={c.id} className="group relative min-w-0 rounded-lg border bg-card p-4 transition-shadow hover:shadow-md sm:p-5">
+                <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
+                  <div className="min-w-0">
                     <Link to="/kurslar/$courseId" params={{ courseId: c.id }} className="after:absolute after:inset-0">
-                      <h2 className="break-words text-lg font-semibold leading-snug group-hover:text-primary">{c.name}</h2>
+                      <h2 className="text-lg font-semibold leading-snug [overflow-wrap:anywhere] group-hover:text-primary">{c.name}</h2>
                     </Link>
                     <p className="mt-1 text-sm text-muted-foreground">{count} öğrenci</p>
                   </div>
@@ -107,12 +106,12 @@ function CoursesPage() {
                     </AlertDialogContent>
                   </AlertDialog>
                 </div>
-                <div className="mt-5 flex items-end justify-between gap-4 border-t pt-4">
-                  <div className="flex gap-8">
+                <div className="mt-3 grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3 border-t pt-3 sm:mt-5 sm:pt-4">
+                  <div className="grid min-w-0 grid-cols-2 gap-4">
                     <div><p className="text-xs text-muted-foreground">Ortalama</p><p className="mt-0.5 text-xl font-bold tabular-nums">{st ? fmt(st.average) : "—"}</p></div>
                     <div><p className="text-xs text-muted-foreground">Sıra</p><p className="mt-0.5 text-xl font-bold tabular-nums">{st ? `${st.rank}.` : "—"}</p></div>
                   </div>
-                  <ArrowUpRight className="size-5 text-muted-foreground transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-primary" />
+                  <ArrowUpRight className="size-5 shrink-0 text-muted-foreground transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-primary" />
                 </div>
               </div>
             );

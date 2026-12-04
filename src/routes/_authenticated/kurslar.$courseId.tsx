@@ -48,15 +48,15 @@ function CoursePage() {
   return (
     <AppShell>
       <section className="mb-8 border-b pb-7">
-        <div className="flex flex-wrap items-center justify-between gap-6">
-          <div>
+        <div className="grid min-w-0 gap-5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+          <div className="min-w-0">
             {isAdmin && <Link to="/kurslar" className="text-sm text-muted-foreground hover:underline">← Kurslar</Link>}
-            <h1 className="mt-3 break-words text-3xl font-semibold">{course.name}</h1>
+            <h1 className="mt-3 text-2xl font-semibold [overflow-wrap:anywhere] sm:text-3xl">{course.name}</h1>
             <p className="mt-2 text-sm text-muted-foreground">{list.length} öğrenci</p>
           </div>
           {standing && (
-            <div className="flex items-center gap-4">
-              <div className="text-right">
+            <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 border-t pt-4 sm:border-0 sm:pt-0">
+              <div className="min-w-0 sm:text-right">
                 <p className="text-sm text-muted-foreground">Başarı ortalaması</p>
                 <p className="mt-1 text-3xl font-semibold">{fmt(standing.average)}</p>
                 <p className="text-xs text-muted-foreground">{standing.gapToFirst > 0 ? `Birinciyle fark −${fmt(standing.gapToFirst)}` : "Mıntıka birincisi"}</p>
@@ -70,8 +70,8 @@ function CoursePage() {
         </div>
       </section>
 
-      <div className="grid gap-10 lg:grid-cols-5">
-        <section className="space-y-3 lg:col-span-2">
+      <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-5 lg:gap-10">
+        <section className="min-w-0 space-y-3 lg:col-span-2">
           <h2 className="text-xl font-semibold">Öğrenciler</h2>
           {isAdmin && <AddStudentForm courses={courses} fixedCourseId={courseId} />}
           {list.length === 0 ? (
@@ -83,8 +83,8 @@ function CoursePage() {
           )}
         </section>
 
-        <section className="space-y-3 lg:col-span-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
+        <section className="min-w-0 space-y-3 lg:col-span-3">
+          <div className="grid min-w-0 gap-3 sm:flex sm:items-center sm:justify-between">
             <h2 className="text-xl font-semibold">İmtihan sonuçları</h2>
             {exams.length > 0 && <PeriodSelect exams={exams} value={activePeriod} onChange={setPeriod} />}
           </div>
@@ -92,7 +92,33 @@ function CoursePage() {
           {ranked.length === 0 ? (
             <EmptyState>Bu dönem için sonuç yok.</EmptyState>
           ) : (
-            <div className="overflow-x-auto border-y">
+            <>
+            <div className="divide-y border-y sm:hidden">
+              {ranked.map((g) => {
+                const s = own.studentMap.get(g.student_id);
+                if (!s) return null;
+                return (
+                  <div key={g.student_id} className="py-4">
+                    <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
+                      <div className="flex min-w-0 items-start gap-2">
+                        <span className="shrink-0 text-sm text-muted-foreground">{g.rank}.</span>
+                        <span className="min-w-0 font-semibold [overflow-wrap:anywhere]">{fullName(s)}</span>
+                      </div>
+                      <div className="shrink-0 text-right">
+                        <p className="text-xs text-muted-foreground">Ortalama</p>
+                        <p className="text-lg font-bold tabular-nums">{fmt(g.total)}</p>
+                      </div>
+                    </div>
+                    <dl className="mt-3 grid grid-cols-4 gap-2 text-center text-sm">
+                      {([["Kıraat", g.kiraat], ["Ezber", g.ezber], ["İlmihal", g.ilmihal], ["Siyer", g.siyer]] as const).map(([label, score]) => (
+                        <div key={label} className="min-w-0"><dt className="text-xs text-muted-foreground">{label}</dt><dd className="mt-1 font-medium tabular-nums">{fmt(score)}</dd></div>
+                      ))}
+                    </dl>
+                  </div>
+                );
+              })}
+            </div>
+            <div className="hidden min-w-0 overflow-x-auto border-y sm:block">
               <table className="w-full min-w-[560px] text-sm">
                 <thead className="text-left text-xs text-muted-foreground">
                   <tr>
@@ -124,6 +150,7 @@ function CoursePage() {
                 </tbody>
               </table>
             </div>
+            </>
           )}
         </section>
       </div>
