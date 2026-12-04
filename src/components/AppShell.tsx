@@ -2,13 +2,15 @@ import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState, type CSSProperties, type ReactNode } from "react";
 import {
-  BarChart3, BookOpen, ChevronRight, ClipboardList, FileDown, Home, LogOut, MoreHorizontal, Settings, Trophy, Users,
+  BarChart3, BookOpen, ChevronRight, ClipboardList, FileDown, Home, LogOut, MoreHorizontal, Plus, Settings, Trophy, Users,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { useMe } from "@/lib/data";
+import { coursesQuery, useMe } from "@/lib/data";
 import { getRegionName } from "@/lib/app.functions";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { AddStudentForm } from "@/components/StudentManager";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 
 export function useRegionName() {
@@ -22,6 +24,8 @@ export function AppShell({ children, title, actions }: { children: ReactNode; ti
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const [menuOpen, setMenuOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
+  const [addOpen, setAddOpen] = useState(false);
+  const { data: courses = [] } = useQuery({ ...coursesQuery, enabled: !!me?.isAdmin });
 
   async function signOut() {
     setSigningOut(true);
@@ -146,6 +150,18 @@ export function AppShell({ children, title, actions }: { children: ReactNode; ti
                       </Link>
                     ))}
                   </div>
+                  {me?.isAdmin && (
+                    <Button
+                      onClick={() => {
+                        setMenuOpen(false);
+                        // The sheet unmounts first; the dialog opens right after so both layers never fight for focus.
+                        window.setTimeout(() => setAddOpen(true), 200);
+                      }}
+                      className="mt-4 h-12 w-full rounded-2xl"
+                    >
+                      <Plus /> Öğrenci ekle
+                    </Button>
+                  )}
                   <Button variant="outline" onClick={signOut} disabled={signingOut} className="mt-4 h-12 w-full rounded-2xl text-destructive hover:text-destructive">
                     <LogOut /> Çıkış yap
                   </Button>
@@ -155,6 +171,14 @@ export function AppShell({ children, title, actions }: { children: ReactNode; ti
           )}
         </ul>
       </nav>
+      <Dialog open={addOpen} onOpenChange={setAddOpen}>
+        <DialogContent className="rounded-lg">
+          <DialogHeader>
+            <DialogTitle>Yeni öğrenci</DialogTitle>
+          </DialogHeader>
+          <AddStudentForm courses={courses} onAdded={() => setAddOpen(false)} />
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

@@ -24,7 +24,7 @@ export function tidyName(s: string) {
     .join(" ");
 }
 
-export function AddStudentForm({ courses, fixedCourseId }: { courses: Course[]; fixedCourseId?: string }) {
+export function AddStudentForm({ courses, fixedCourseId, onAdded }: { courses: Course[]; fixedCourseId?: string; onAdded?: () => void }) {
   const qc = useQueryClient();
   const [first, setFirst] = useState("");
   const [last, setLast] = useState("");
@@ -42,6 +42,7 @@ export function AddStudentForm({ courses, fixedCourseId }: { courses: Course[]; 
     setLast("");
     toast.success("Öğrenci eklendi");
     qc.invalidateQueries();
+    onAdded?.();
   }
 
   return (

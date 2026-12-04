@@ -73,7 +73,7 @@ function CoursePage() {
       <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-5 lg:gap-10">
         <section className="min-w-0 space-y-3 lg:col-span-2">
           <h2 className="text-xl font-semibold">Öğrenciler</h2>
-          {isAdmin && <AddStudentForm courses={courses} fixedCourseId={courseId} />}
+          {isAdmin && <div className="hidden sm:block"><AddStudentForm courses={courses} fixedCourseId={courseId} /></div>}
           {list.length === 0 ? (
             <EmptyState>Bu kursta öğrenci yok.</EmptyState>
           ) : (

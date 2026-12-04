@@ -36,7 +36,7 @@ function StudentsPage() {
 
   return (
     <AppShell title="Öğrenciler" actions={!selected && courses.length > 0 && <Dialog>
-      <DialogTrigger asChild><Button><Plus /> Öğrenci ekle</Button></DialogTrigger>
+      <DialogTrigger asChild><Button className="hidden sm:inline-flex"><Plus /> Öğrenci ekle</Button></DialogTrigger>
       <DialogContent className="rounded-lg"><DialogHeader><DialogTitle>Yeni öğrenci</DialogTitle></DialogHeader><AddStudentForm courses={courses} /></DialogContent>
     </Dialog>}>
       {courses.length === 0 ? (
