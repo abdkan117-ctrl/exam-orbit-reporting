@@ -27,3 +27,5 @@
 - [x] Bölge adı, Grup Mesulü, Grup Seviyesi düzenlenebilir
 - [x] Cetvel yazıları (sual 15, 100, açıklamalar) Ayarlar'dan değiştirilebilir
 - [x] Cetvel fotoğrafını çek/yükle, talebelerle eşleştir, puanları kontrol ederek cetvele aktar ve kaydet
+
+- [x] Kurs ayrıntısında yalnız "İmtihan sonuçları" kalsın; öğrenci listesi kaldırıldı (telefon + bilgisayar kontrol edildi)
