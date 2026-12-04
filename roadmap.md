@@ -2,7 +2,9 @@
 
 - [x] Kurslar ve kurs içi sonuçları telefona sığdır; 320, 360, 428 piksel telefon ve bilgisayarda geçici test hesabıyla doğrulandı
 
-- [ ] Uygulama genelindeki düğmeleri ve alt menüyü iyileştir; tüm sayfalara erişimi telefon ve bilgisayarda doğrula
+- [x] Uygulama genelindeki düğmeleri ve alt menüyü iyileştir; tüm sayfalara erişimi telefon ve bilgisayarda doğrula
+
+- [x] Öğrenci ekleme telefonda "Diğer" menüsüne taşındı; kurs içindeki ve sayfa başındaki ekleme yeri kaldırıldı
 
 - [x] Kurslar, kurs ayrıntısı ve öğrenciler: sade liste görünümü bilgisayarda ve telefonda kontrol edildi
 
