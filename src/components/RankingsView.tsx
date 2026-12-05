@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Card, EmptyState, RankBadge } from "@/components/AppShell";
 import { PeriodSelect, defaultPeriod, periodLabel } from "@/components/PeriodSelect";
+import { cn } from "@/lib/utils";
 import { courseColorVar, fmt, fullName, trUpper } from "@/lib/format";
 import { rankCourses, rankStudents, studentScores, type Course, type Exam, type Period, type ResultRow, type Student } from "@/lib/scoring";
 
@@ -13,6 +14,8 @@ export interface RankingsInput {
   students: Student[];
   exams: Exam[];
   results: ResultRow[];
+  /** Set on a course's share link: only that course's students, other courses by rank only. */
+  scopeCourseId?: string | null;
 }
 
 export function useRankings(data: RankingsInput, period: Period | null) {
@@ -23,7 +26,8 @@ export function useRankings(data: RankingsInput, period: Period | null) {
     if (!period) return { courseIds, courseName, studentMap, scores: [], general: [], courses: [], perCourse: new Map<string, ReturnType<typeof rankStudents>>() };
     const scores = studentScores(data.results, data.exams, period).filter((s) => studentMap.has(s.student_id));
     const general = rankStudents(scores);
-    const courses = rankCourses(scores).filter((c) => courseName.has(c.course_id));
+    // A course link has only its own students; other courses rank from their anonymous totals.
+    const courses = rankCourses(data.scopeCourseId ? studentScores(data.results, data.exams, period) : scores).filter((c) => courseName.has(c.course_id));
     const perCourse = new Map(data.courses.map((c) => [c.id, rankStudents(scores, c.id)]));
     return { courseIds, courseName, studentMap, scores, general, courses, perCourse };
   }, [data, period]);
@@ -31,7 +35,8 @@ export function useRankings(data: RankingsInput, period: Period | null) {
 
 export function RankingsView({ data, initialCourseId }: { data: RankingsInput; initialCourseId?: string | null }) {
   const [period, setPeriod] = useState<Period | null>(() => defaultPeriod(data.exams));
-  const [courseTab, setCourseTab] = useState<string | null>(initialCourseId ?? data.courses[0]?.id ?? null);
+  const scope = data.scopeCourseId ?? null;
+  const [courseTab, setCourseTab] = useState<string | null>(scope ?? initialCourseId ?? data.courses[0]?.id ?? null);
   const [q, setQ] = useState("");
   const r = useRankings(data, period);
 
@@ -51,10 +56,10 @@ export function RankingsView({ data, initialCourseId }: { data: RankingsInput; i
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <PeriodSelect exams={data.exams} value={period} onChange={setPeriod} />
-        <div className="relative w-full sm:w-72">
+        {!scope && <div className="relative w-full sm:w-72">
           <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Öğrenci adı ile sıranı bul" className="h-10 bg-card pl-9" />
-        </div>
+        </div>}
       </div>
 
       {found.length > 0 && (
@@ -77,17 +82,22 @@ export function RankingsView({ data, initialCourseId }: { data: RankingsInput; i
 
       <p className="text-sm font-medium text-muted-foreground">{periodLabel(period, data.exams)}</p>
 
-      <Tabs defaultValue="courses">
-        <TabsList className="grid h-auto w-full grid-cols-3 p-1 sm:inline-flex sm:w-auto">
+      <Tabs defaultValue={scope ? "incourse" : "courses"}>
+        <TabsList className={cn("grid h-auto w-full p-1 sm:inline-flex sm:w-auto", scope ? "grid-cols-2" : "grid-cols-3")}>
           <TabsTrigger value="courses" className="px-2 sm:px-4"><span className="sm:hidden">Kurslar</span><span className="hidden sm:inline">Kurs Sıralaması</span></TabsTrigger>
-          <TabsTrigger value="general" className="px-2 sm:px-4"><span className="sm:hidden">Öğrenciler</span><span className="hidden sm:inline">Genel Öğrenci Sıralaması</span></TabsTrigger>
-          <TabsTrigger value="incourse" className="px-2 sm:px-4"><span className="sm:hidden">Kurs içi</span><span className="hidden sm:inline">Kurs İçi Sıralama</span></TabsTrigger>
+          {!scope && <TabsTrigger value="general" className="px-2 sm:px-4"><span className="sm:hidden">Öğrenciler</span><span className="hidden sm:inline">Genel Öğrenci Sıralaması</span></TabsTrigger>}
+          <TabsTrigger value="incourse" className="px-2 sm:px-4"><span className="sm:hidden">{scope ? "Kursumuz" : "Kurs içi"}</span><span className="hidden sm:inline">{scope ? "Kursumuzun Sıralaması" : "Kurs İçi Sıralama"}</span></TabsTrigger>
         </TabsList>
 
         <TabsContent value="courses" className="mt-4 space-y-3">
           {r.courses.length === 0 && <EmptyState>Bu dönem için sonuç yok.</EmptyState>}
-          {r.courses.map((c) => (
+          {r.courses.map((c) => scope && c.course_id !== scope ? (
             <Card key={c.course_id} className="flex items-center gap-4 px-4 py-4 sm:px-5">
+              <RankBadge rank={c.rank} />
+              <p className="min-w-0 flex-1 truncate font-display text-lg font-semibold">{trUpper(r.courseName.get(c.course_id) ?? "")}</p>
+            </Card>
+          ) : (
+            <Card key={c.course_id} className={cn("flex items-center gap-4 px-4 py-4 sm:px-5", scope && "border-primary ring-1 ring-primary")}>
               <RankBadge rank={c.rank} />
               <div className="min-w-0 flex-1">
                 <p className="truncate font-display text-lg font-semibold">{trUpper(r.courseName.get(c.course_id) ?? "")}</p>
@@ -131,7 +141,7 @@ export function RankingsView({ data, initialCourseId }: { data: RankingsInput; i
         </TabsContent>
 
         <TabsContent value="incourse" className="mt-4 space-y-4">
-          <div className="flex flex-wrap gap-2">
+          {!scope && <div className="flex flex-wrap gap-2">
             {data.courses.map((c) => (
               <Button variant={courseTab === c.id ? "default" : "outline"}
                 key={c.id}
@@ -142,7 +152,7 @@ export function RankingsView({ data, initialCourseId }: { data: RankingsInput; i
                 {c.name}
               </Button>
             ))}
-          </div>
+          </div>}
           {courseTab && (() => {
             const rows = r.perCourse.get(courseTab) ?? [];
             const standing = r.courses.find((c) => c.course_id === courseTab);
@@ -170,7 +180,7 @@ export function RankingsView({ data, initialCourseId }: { data: RankingsInput; i
                           <RankBadge rank={g.rank} />
                           <div className="min-w-0 flex-1">
                             <p className="student-name truncate">{fullName(s)}</p>
-                            {gen && <p className="text-sm text-muted-foreground">Genel sıra: {gen.rank}.</p>}
+                            {gen && !scope && <p className="text-sm text-muted-foreground">Genel sıra: {gen.rank}.</p>}
                           </div>
                           <span className="text-xl font-extrabold">{fmt(g.total)}</span>
                         </div>

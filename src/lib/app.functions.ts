@@ -67,8 +67,18 @@ export const getSharedRankings = createServerFn({ method: "GET" })
   .handler(async ({ data }) => {
     const db = await admin();
     const { data: s } = await db.from("app_settings").select("share_token").eq("id", 1).maybeSingle();
-    if (!s || s.share_token !== data.token) return { ok: false as const };
-    return { ok: true as const, data: await loadRankingData() };
+    if (!s) return { ok: false as const };
+    const [courseId, sig] = data.token.split(".");
+    if (sig !== undefined) {
+      const { courseSignature } = await import("./share.server");
+      if (!courseId || sig !== (await courseSignature(s.share_token, courseId))) return { ok: false as const };
+      const all = await loadRankingData();
+      if (!all.courses.some((c) => c.id === courseId)) return { ok: false as const };
+      const { scopeRankingData } = await import("./share");
+      return { ok: true as const, data: { ...scopeRankingData(all, courseId) } };
+    }
+    if (s.share_token !== data.token) return { ok: false as const };
+    return { ok: true as const, data: { ...(await loadRankingData()), scopeCourseId: null as string | null } };
   });
 
 /** Signed-in admins and course managers see the same rankings as the share page. */
@@ -144,6 +154,19 @@ export const deleteManager = createServerFn({ method: "POST" })
     await db.from("course_managers").delete().eq("user_id", data.userId);
     await db.auth.admin.deleteUser(data.userId);
     return { ok: true };
+  });
+
+/** Admin-only: the share link for one course (its students + course ranking). */
+export const getCourseShareToken = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({ courseId: z.string().uuid() }).parse(d))
+  .handler(async ({ context, data }) => {
+    await assertAdmin(context);
+    const db = await admin();
+    const { data: s } = await db.from("app_settings").select("share_token").eq("id", 1).maybeSingle();
+    if (!s) throw new Error("Ayarlar bulunamadı");
+    const { courseSignature } = await import("./share.server");
+    return { token: `${data.courseId}.${await courseSignature(s.share_token, data.courseId)}` };
   });
 
 export const regenerateShareToken = createServerFn({ method: "POST" })

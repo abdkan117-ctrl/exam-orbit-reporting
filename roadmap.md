@@ -30,3 +30,4 @@
 
 - [x] Kurs ayrıntısında yalnız "İmtihan sonuçları" kalsın; öğrenci listesi kaldırıldı (telefon + bilgisayar kontrol edildi)
 - [x] Telefona uygulama gibi kurulabilir (ana ekran simgesi)
+- [x] Kursa özel paylaşım linki: kendi öğrencileri + diğer kursların yalnız sırası
