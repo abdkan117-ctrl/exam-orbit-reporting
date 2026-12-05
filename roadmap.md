@@ -29,3 +29,4 @@
 - [x] Cetvel fotoğrafını çek/yükle, talebelerle eşleştir, puanları kontrol ederek cetvele aktar ve kaydet
 
 - [x] Kurs ayrıntısında yalnız "İmtihan sonuçları" kalsın; öğrenci listesi kaldırıldı (telefon + bilgisayar kontrol edildi)
+- [x] Telefona uygulama gibi kurulabilir (ana ekran simgesi)
