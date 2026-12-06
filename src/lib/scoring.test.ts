@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  analyzeGroup,
   calcKiraat,
   calcTotal,
   denseRank,
@@ -75,6 +76,20 @@ describe("Course ranking", () => {
   it("puts courses with equal averages on the same rank", () => {
     const ranked = rankCourses([score("a", 90), score("b", 90), score("c", 85)]);
     expect(ranked.map((r) => r.rank)).toEqual([1, 1, 2]);
+  });
+});
+
+describe("Course development analysis", () => {
+  it("recommends work on weak subjects and individual follow-up below 70", () => {
+    const weak = { ...score("a", 60), ilmihal: 45 };
+    const analysis = analyzeGroup([weak, score("a", 90)]);
+    expect(analysis.recommendations.some((r) => r.includes("İlmihal"))).toBe(true);
+    expect(analysis.recommendations.some((r) => r.includes("1 öğrenci"))).toBe(true);
+  });
+
+  it("keeps regular follow-up when no weak area is found", () => {
+    const analysis = analyzeGroup([score("a", 90), score("a", 95)]);
+    expect(analysis.recommendations).toEqual(["Mevcut başarıyı korumak için düzenli tekrar ve aylık takibi sürdürün."]);
   });
 });
 

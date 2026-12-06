@@ -280,21 +280,18 @@ function ManagerSettings() {
   const { data: courses = [] } = useQuery(coursesQuery);
   const { data: managers = [] } = useQuery(managersQuery);
   const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
   const [courseId, setCourseId] = useState("");
   const [busy, setBusy] = useState(false);
   const courseName = new Map(courses.map((c) => [c.id, c.name]));
 
   async function add(e: React.FormEvent) {
     e.preventDefault();
-    if (password.length < 8) { toast.error("Şifre en az 8 karakter olmalı"); return; }
     setBusy(true);
     try {
-      const res = await createManager({ data: { email: email.trim(), password, courseId } });
+      const res = await createManager({ data: { email: email.trim(), courseId } });
       if (!res.ok) { toast.error(res.error); return; }
-      toast.success("Kurs sorumlusu hesabı açıldı");
+      toast.success("Gmail adresi kursa tanımlandı");
       setEmail("");
-      setPassword("");
       qc.invalidateQueries({ queryKey: ["managers"] });
     } catch {
       toast.error("Hesap açılamadı. E-posta adresini kontrol edin.");
@@ -314,7 +311,7 @@ function ManagerSettings() {
   }
 
   return (
-    <Section title="Kurs sorumluları" text="Kurs sorumlusu sadece kendi kursunun öğrencilerini, sonuçlarını ve raporlarını görür; puan giremez.">
+    <Section title="Kurs sorumluları" text="Her kursa bir Gmail adresi tanımlayın. Sorumlu yalnız kendi kursunun öğrencilerini, eksik analizini ve gelişim önerilerini görür; puan giremez.">
       {managers.length > 0 ? (
         <div className="mb-4 divide-y rounded-xl border">
           {managers.map((m) => (
@@ -336,16 +333,15 @@ function ManagerSettings() {
         <p className="text-sm text-muted-foreground">Sorumlu eklemek için önce kurs ekleyin.</p>
       ) : (
         <form onSubmit={add} className="flex flex-wrap gap-2 rounded-xl bg-secondary p-3">
-          <Input type="email" placeholder="E-posta" value={email} onChange={(e) => setEmail(e.target.value)} required maxLength={200} className="h-10 min-w-52 flex-1 bg-card" />
-          <Input type="text" placeholder="Şifre (en az 8 karakter)" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={8} maxLength={100} className="h-10 min-w-44 flex-1 bg-card" />
+          <Input type="email" placeholder="ornek@gmail.com" value={email} onChange={(e) => setEmail(e.target.value)} required maxLength={200} className="h-10 min-w-52 flex-1 bg-card" aria-label="Kurs sorumlusu Gmail adresi" />
           <Select value={courseId} onValueChange={setCourseId}>
             <SelectTrigger className="h-10 min-w-44 flex-1 bg-card"><SelectValue placeholder="Kurs seçin" /></SelectTrigger>
             <SelectContent>{courses.map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}</SelectContent>
           </Select>
-          <Button type="submit" className="h-10" disabled={busy || !courseId}><UserPlus /> {busy ? "Açılıyor…" : "Hesap aç"}</Button>
+          <Button type="submit" className="h-10" disabled={busy || !courseId}><UserPlus /> {busy ? "Tanımlanıyor…" : "Gmail'i tanımla"}</Button>
         </form>
       )}
-      <p className="mt-2 text-xs text-muted-foreground">E-posta ve şifreyi sorumluya siz iletin; giriş sayfasından bu bilgilerle girer.</p>
+      <p className="mt-2 text-xs text-muted-foreground">Sorumlu giriş sayfasında "Google ile giriş yap"a dokunur ve bu Gmail adresini seçer. Şifre paylaşmanız gerekmez.</p>
     </Section>
   );
 }

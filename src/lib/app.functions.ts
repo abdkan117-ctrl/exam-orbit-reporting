@@ -125,20 +125,29 @@ async function assertAdmin(ctx: { supabase: SupabaseClient<Database>; userId: st
 
 export const createManager = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => credentials.extend({ courseId: z.string().uuid() }).parse(d))
+  .inputValidator((d) => z.object({ email: z.string().trim().email().max(200).refine((v) => v.toLocaleLowerCase("tr").endsWith("@gmail.com"), "Gmail adresi gerekli"), courseId: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
     await assertAdmin(context);
     const db = await admin();
+    // The manager signs in with Google's verified Gmail identity; no password is shared.
+    const password = [...crypto.getRandomValues(new Uint8Array(32))].map((b) => b.toString(16).padStart(2, "0")).join("");
     const { data: created, error } = await db.auth.admin.createUser({
       email: data.email,
-      password: data.password,
+      password,
       email_confirm: true,
     });
-    if (error || !created.user) {
-      return { ok: false as const, error: error?.message?.includes("already") ? "Bu e-posta zaten kayıtlı." : "Hesap oluşturulamadı." };
+    let userId = created.user?.id;
+    if (!userId && error?.message?.includes("already")) {
+      // A Gmail user may already have an auth identity from an earlier Google sign-in.
+      const { data: listed, error: listError } = await db.auth.admin.listUsers({ page: 1, perPage: 1000 });
+      if (listError) return { ok: false as const, error: "Hesap oluşturulamadı." };
+      userId = listed.users.find((u) => u.email?.toLocaleLowerCase("tr") === data.email.toLocaleLowerCase("tr"))?.id;
     }
-    await db.from("user_roles").insert({ user_id: created.user.id, role: "course_manager" });
-    await db.from("course_managers").insert({ user_id: created.user.id, course_id: data.courseId, email: data.email });
+    if (!userId) return { ok: false as const, error: "Hesap oluşturulamadı." };
+    const { error: roleError } = await db.from("user_roles").insert({ user_id: userId, role: "course_manager" });
+    if (roleError) return { ok: false as const, error: "Bu Gmail adresi zaten bir kursa tanımlı." };
+    const { error: managerError } = await db.from("course_managers").insert({ user_id: userId, course_id: data.courseId, email: data.email });
+    if (managerError) return { ok: false as const, error: "Kurs yetkisi kaydedilemedi." };
     return { ok: true as const };
   });
 

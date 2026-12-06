@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
-import { FileDown } from "lucide-react";
+import { CheckCircle2, FileDown } from "lucide-react";
 import { toast } from "sonner";
 import { AppShell, Card, EmptyState, RankBadge, useRegionName } from "@/components/AppShell";
 import { PeriodSelect, defaultPeriod, periodLabel } from "@/components/PeriodSelect";
@@ -250,6 +250,21 @@ function CourseView({ name, style, scores, studentMap, onPdf }: {
           </div>
         </div>
       </Card>
+
+      {a.recommendations.length > 0 && (
+        <Card className="p-5">
+          <h2 className="text-xl font-semibold">Geliştirme önerileri</h2>
+          <p className="mt-1 text-sm text-muted-foreground">Kursun sonuçlarına göre öncelikli çalışma adımları</p>
+          <ul className="mt-4 space-y-3">
+            {a.recommendations.map((recommendation) => (
+              <li key={recommendation} className="flex items-start gap-3">
+                <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-primary" />
+                <span>{recommendation}</span>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
 
       {ranked.length > 0 && (
         <section>

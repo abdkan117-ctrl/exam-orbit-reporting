@@ -31,3 +31,5 @@
 - [x] Kurs ayrıntısında yalnız "İmtihan sonuçları" kalsın; öğrenci listesi kaldırıldı (telefon + bilgisayar kontrol edildi)
 - [x] Telefona uygulama gibi kurulabilir (ana ekran simgesi)
 - [x] Kursa özel paylaşım linki: kendi öğrencileri + diğer kursların yalnız sırası
+- [x] Kurs sorumlusu analizi: zayıf noktalar ve somut geliştirme önerileri (telefon kontrol edildi)
+- [x] Her kursa yöneticinin belirlediği Gmail adresiyle Google girişi; atama ve silme telefonda doğrulandı

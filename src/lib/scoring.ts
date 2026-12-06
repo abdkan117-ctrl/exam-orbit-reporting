@@ -300,6 +300,8 @@ export interface CourseAnalysis {
   weakAreas: string[];
   strongest: SectionAnalysis | null;
   summary: string;
+  /** Concrete next steps for the course manager, derived from the same analysis rules. */
+  recommendations: string[];
 }
 
 const joinTr = (items: string[]) =>
@@ -324,6 +326,7 @@ export function analyzeGroup(scores: StudentScore[]): CourseAnalysis {
       weakAreas: [],
       strongest: null,
       summary: "Bu dönem için henüz sonuç girilmedi.",
+      recommendations: [],
     };
   }
 
@@ -347,7 +350,25 @@ export function analyzeGroup(scores: StudentScore[]): CourseAnalysis {
     parts.push(`En başarılı ders: ${strongest.label}.`);
   }
 
-  return { studentCount: n, overall, sections, tecvid, weakAreas, strongest, summary: parts.join(" ") };
+  const studySteps: Record<SectionKey, string> = {
+    kiraat: "Kıraat için düzenli yüzüne okuma yapın; hata türlerine göre kısa tekrar çalışmaları planlayın.",
+    ezber: "Ezber için kısa aralıklı tekrarları ve birebir dinleme oturumlarını artırın.",
+    ilmihal: "İlmihal için eksik konuları küçük başlıklara ayırın ve soru-cevap tekrarları yapın.",
+    siyer: "Siyer-i Nebi için konu özetleri ile tarih ve olay tekrarlarını güçlendirin.",
+  };
+  const recommendations = sections
+    .filter((s) => weakAreas.includes(s.label))
+    .map((s) => studySteps[s.key]);
+  if (tecvid.affectedShare >= 0.25 && tecvid.topRules[0]) {
+    recommendations.push(`Tecvidde en sık görülen ${tecvid.topRules[0].name} hatasına ayrı çalışma zamanı ayırın.`);
+  }
+  const followUpCount = scores.filter((s) => s.total < 70).length;
+  if (followUpCount) {
+    recommendations.push(`Genel puanı 70'in altındaki ${followUpCount} öğrenci için bireysel takip ve haftalık hedef belirleyin.`);
+  }
+  if (!recommendations.length) recommendations.push("Mevcut başarıyı korumak için düzenli tekrar ve aylık takibi sürdürün.");
+
+  return { studentCount: n, overall, sections, tecvid, weakAreas, strongest, summary: parts.join(" "), recommendations };
 }
 
 export interface StudentAnalysis {
